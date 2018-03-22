@@ -1,3 +1,6 @@
+#ifndef Q_ADDITIONAL_IO_PLUGIN_HEADER
+#define Q_ADDITIONAL_IO_PLUGIN_HEADER
+
 //##########################################################################
 //#                                                                        #
 //#         CLOUDCOMPARE PLUGIN: qAdditionalIO                             #
@@ -14,9 +17,6 @@
 //#          COPYRIGHT: CloudCompare project                               #
 //#                                                                        #
 //##########################################################################
-
-#ifndef Q_ADDITIONAL_IO_PLUGIN_HEADER
-#define Q_ADDITIONAL_IO_PLUGIN_HEADER
 
 //qCC
 #include "ccIOFilterPluginInterface.h"
@@ -39,6 +39,8 @@ public:
 
 	virtual ContactList getAuthors() const override;
 	virtual ContactList getMaintainers() const override;
+	
+	virtual void registerCommands(ccCommandLineInterface* cmd) override;
 	
 	//inherited from ccIOFilterPluginInterface
 	QVector<FileIOFilter::Shared> getFilters() override;
