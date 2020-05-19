@@ -1,3 +1,4 @@
+#pragma once
 //##########################################################################
 //#                                                                        #
 //#                              CLOUDCOMPARE                              #
@@ -15,8 +16,7 @@
 //#                                                                        #
 //##########################################################################
 
-#ifndef CC_RENDERING_TOOLS_HEADER
-#define CC_RENDERING_TOOLS_HEADER
+#include "qCC_glWindow.h"
 
 //qCC_db
 #include <ccDrawableObject.h>
@@ -27,7 +27,7 @@ class ccScalarField;
 class ccGLWindow;
 
 //! Misc. tools for rendering of advanced structures
-class ccRenderingTools
+class CCGLWINDOW_LIB_API ccRenderingTools
 {
 public:
 
@@ -45,5 +45,3 @@ public:
 	//! See other version of DrawColorRamp
 	static void DrawColorRamp(const CC_DRAW_CONTEXT& context, const ccScalarField* sf, ccGLWindow* win, int glW, int glH, float renderZoom = 1.0f);
 };
-
-#endif //CC_RENDERING_TOOLS_HEADER
