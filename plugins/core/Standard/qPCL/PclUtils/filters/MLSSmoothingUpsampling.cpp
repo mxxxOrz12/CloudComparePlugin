@@ -37,6 +37,7 @@
 
 //Qt
 #include <QMainWindow>
+#include<chrono>
 
 #ifdef LP_PCL_PATCH_ENABLED
 #include "../utils/copy.h"
