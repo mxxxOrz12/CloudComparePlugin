@@ -30,6 +30,7 @@
 
 //qCC_plugins
 #include <ccMainAppInterface.h>
+#include <ccConsole.h>
 
 //qCC_db
 #include <ccScalarField.h>
@@ -37,6 +38,9 @@
 
 //Qt
 #include <QMainWindow>
+#include<chrono>
+#include<iomanip>
+#include<omp.h>
 
 #ifdef LP_PCL_PATCH_ENABLED
 #include "../utils/copy.h"
@@ -52,6 +56,7 @@ static int SmoothMLS(	const typename pcl::PointCloud<PointInT>::Ptr &incloud,
 	)
 {
 	typename pcl::search::KdTree<PointInT>::Ptr tree (new pcl::search::KdTree<PointInT>);
+
 
 #ifdef _OPENMP
 	//create the smoothing object
@@ -102,9 +107,14 @@ static int SmoothMLS(	const typename pcl::PointCloud<PointInT>::Ptr &incloud,
 			break;
 		}
 	}
-
+	auto start = std::chrono::high_resolution_clock::now();
 	smoother.process(*outcloud);
+	auto end = std::chrono::high_resolution_clock::now();
+	std::chrono::duration<double> diff = end - start;
 
+	ccConsole::Print(QString("MLS处理完成,耗时: %1 秒\n").arg(elapsed.count()));
+	ccConsole::Print(QString("输入点云点数: %1\n").arg(incloud->size()));
+	ccConsole::Print(QString("输出点云点数: %1\n").arg(outcloud->size()));
 #ifdef LP_PCL_PATCH_ENABLED
 	mapping_ids = smoother.getCorrespondingIndices();
 #endif

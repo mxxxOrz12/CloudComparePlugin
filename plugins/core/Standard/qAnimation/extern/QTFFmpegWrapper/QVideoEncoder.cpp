@@ -5,55 +5,54 @@
 #pragma warning(disable : 4996)
 #endif
 
-//FFmpeg
+// FFmpeg
 extern "C"
 {
-	#include "libavcodec/avcodec.h"
-	#include "libavformat/avformat.h"
-	#include "libavformat/avio.h"
-
-	#include "libavutil/mathematics.h"
-	#include "libavutil/opt.h"
-	#include "libavutil/error.h"
-	#include "libavutil/rational.h"
-	#include "libavutil/frame.h"
-	#include "libavutil/avstring.h"
-	#include "libavutil/imgutils.h"
-
-	#include "libswscale/swscale.h"
+#include "libavcodec/avcodec.h"
+#include "libavformat/avformat.h"
+#include "libavformat/avio.h"
+#include "libavutil/avstring.h"
+#include "libavutil/error.h"
+#include "libavutil/frame.h"
+#include "libavutil/imgutils.h"
+#include "libavutil/mathematics.h"
+#include "libavutil/opt.h"
+#include "libavutil/rational.h"
+#include "libswscale/swscale.h"
 }
 
-//system
+// system
 #include <assert.h>
 
 struct FFmpegStuffEnc
 {
 	AVFormatContext* formatContext;
-	AVCodecContext* codecContext;
-	AVStream* videoStream;
-	AVFrame* frame;
-	AVPacket* packet;
-	SwsContext* swsContext;
+	AVCodecContext*  codecContext;
+	AVStream*        videoStream;
+	AVFrame*         frame;
+	AVPacket*        packet;
+	SwsContext*      swsContext;
 
 	FFmpegStuffEnc()
-		: formatContext(nullptr)
-		, codecContext(nullptr)
-		, videoStream(nullptr)
-		, frame(nullptr)
-		, packet(nullptr)
-		, swsContext(nullptr)
-	{}
+	    : formatContext(nullptr)
+	    , codecContext(nullptr)
+	    , videoStream(nullptr)
+	    , frame(nullptr)
+	    , packet(nullptr)
+	    , swsContext(nullptr)
+	{
+	}
 };
 
 QVideoEncoder::QVideoEncoder(QString filename, int width, int height, unsigned bitrate, int gop, int fps)
-	: m_filename(filename)
-	, m_width(width)
-	, m_height(height)
-	, m_bitrate(bitrate)
-	, m_gop(gop)
-	, m_fps(fps)
-	, m_isOpen(false)
-	, m_ff(new FFmpegStuffEnc)
+    : m_filename(filename)
+    , m_width(width)
+    , m_height(height)
+    , m_bitrate(bitrate)
+    , m_gop(gop)
+    , m_fps(fps)
+    , m_isOpen(false)
+    , m_ff(new FFmpegStuffEnc)
 {
 }
 
@@ -91,15 +90,15 @@ bool QVideoEncoder::initFrame()
 	m_ff->frame->format = m_ff->codecContext->pix_fmt;
 	m_ff->frame->width  = m_ff->codecContext->width;
 	m_ff->frame->height = m_ff->codecContext->height;
-	//m_ff->frame->pts = 0;
+	// m_ff->frame->pts = 0;
 
-    // allocate the buffers for the frame data
-    int ret = av_frame_get_buffer(m_ff->frame, 0);
-    if (ret < 0)
+	// allocate the buffers for the frame data
+	int ret = av_frame_get_buffer(m_ff->frame, 0);
+	if (ret < 0)
 	{
-        fprintf(stderr, "Could not allocate frame data.\n");
+		fprintf(stderr, "Could not allocate frame data.\n");
 		return false;
-    }
+	}
 
 	return true;
 }
@@ -113,7 +112,7 @@ void QVideoEncoder::freeFrame()
 	}
 }
 
-bool QVideoEncoder::GetSupportedOutputFormats(std::vector<OutputFormat>& formats, bool ignoreIfNoFileExtension/*=true*/)
+bool QVideoEncoder::GetSupportedOutputFormats(std::vector<OutputFormat>& formats, bool ignoreIfNoFileExtension /*=true*/)
 {
 	try
 	{
@@ -125,9 +124,8 @@ bool QVideoEncoder::GetSupportedOutputFormats(std::vector<OutputFormat>& formats
 			if (format)
 			{
 				// potentially skip the output formats without any extension (= test formats mostly)
-				if (	format->video_codec != AV_CODEC_ID_NONE
-					&&	(!ignoreIfNoFileExtension || (format->extensions && format->extensions[0] != 0))
-					)
+				if (format->video_codec != AV_CODEC_ID_NONE
+				    && (!ignoreIfNoFileExtension || (format->extensions && format->extensions[0] != 0)))
 				{
 					auto codec = avcodec_find_encoder(format->video_codec);
 					if (!codec)
@@ -143,8 +141,8 @@ bool QVideoEncoder::GetSupportedOutputFormats(std::vector<OutputFormat>& formats
 
 					OutputFormat f;
 					{
-						f.shortName = format->name;
-						f.longName = format->long_name;
+						f.shortName  = format->name;
+						f.longName   = format->long_name;
 						f.extensions = format->extensions;
 					}
 					formats.push_back(f);
@@ -158,7 +156,7 @@ bool QVideoEncoder::GetSupportedOutputFormats(std::vector<OutputFormat>& formats
 	}
 	catch (const std::bad_alloc&)
 	{
-		//not enough memory
+		// not enough memory
 		return false;
 	}
 
@@ -167,7 +165,7 @@ bool QVideoEncoder::GetSupportedOutputFormats(std::vector<OutputFormat>& formats
 
 static QString GetAVError(int errnum)
 {
-	char buffer[256]{ 0 };
+	char buffer[256]{0};
 	av_make_error_string(buffer, 256, errnum);
 
 	return QString(buffer);
@@ -177,7 +175,7 @@ bool QVideoEncoder::open(QString formatShortName, QStringList& errors)
 {
 	if (m_isOpen)
 	{
-		//the stream is already opened!
+		// the stream is already opened!
 		return false;
 	}
 
@@ -198,14 +196,22 @@ bool QVideoEncoder::open(QString formatShortName, QStringList& errors)
 	}
 
 	// find the output format
-	avformat_alloc_output_context2(&m_ff->formatContext, outputFormat, nullptr, outputFormat ? qPrintable(m_filename) : nullptr);
+	avformat_alloc_output_context2(
+	    &m_ff->formatContext,
+	    const_cast<AVOutputFormat*>(outputFormat), // 移除 const 限定
+	    nullptr,
+	    outputFormat ? qPrintable(m_filename) : nullptr);
 	if (!m_ff->formatContext)
 	{
 		if (!outputFormat)
 		{
 			errors << "Could not deduce output format from file extension: using MPEG";
 
-			avformat_alloc_output_context2(&m_ff->formatContext, nullptr, "mpeg", qPrintable(m_filename));
+			avformat_alloc_output_context2(
+			    &m_ff->formatContext,
+			    const_cast<AVOutputFormat*>(outputFormat), // 移除 const 限定
+			    nullptr,
+			    outputFormat ? qPrintable(m_filename) : nullptr);
 			if (!m_ff->formatContext)
 			{
 				errors << "Codec not found";
@@ -226,8 +232,8 @@ bool QVideoEncoder::open(QString formatShortName, QStringList& errors)
 	}
 
 	// get the codec
-	AVCodecID codec_id = m_ff->formatContext->oformat->video_codec;
-	const AVCodec* pCodec = avcodec_find_encoder(codec_id);
+	AVCodecID      codec_id = m_ff->formatContext->oformat->video_codec;
+	const AVCodec* pCodec   = avcodec_find_encoder(codec_id);
 	if (!pCodec)
 	{
 		errors << "Could not load the codec" + QString(avcodec_get_name(codec_id));
@@ -263,22 +269,22 @@ bool QVideoEncoder::open(QString formatShortName, QStringList& errors)
 	/* put sample parameters */
 	m_ff->codecContext->bit_rate = m_bitrate;
 	/* resolution must be a multiple of two */
-	m_ff->codecContext->width = m_width;
+	m_ff->codecContext->width  = m_width;
 	m_ff->codecContext->height = m_height;
 	/* timebase: This is the fundamental unit of time (in seconds) in terms
 	 * of which frame timestamps are represented. For fixed-fps content,
 	 * timebase should be 1/framerate and timestamp increments should be
 	 * identical to 1. */
-	m_ff->videoStream->time_base = { 1, m_fps };
+	m_ff->videoStream->time_base = {1, m_fps};
 	/* frames per second */
 	m_ff->codecContext->time_base = m_ff->videoStream->time_base;
-	m_ff->codecContext->gop_size = m_gop;
-	m_ff->codecContext->pix_fmt = AV_PIX_FMT_YUV420P;
+	m_ff->codecContext->gop_size  = m_gop;
+	m_ff->codecContext->pix_fmt   = AV_PIX_FMT_YUV420P;
 
-	//DGM: doesn't really change anything. We only get different warnings if we enabled this :(
-	//m_ff->codecContext->max_b_frames = 1;
-	//m_ff->codecContext->rc_buffer_size = m_bitrate * 2;
-	//m_ff->codecContext->rc_max_rate = m_bitrate;
+	// DGM: doesn't really change anything. We only get different warnings if we enabled this :(
+	// m_ff->codecContext->max_b_frames = 1;
+	// m_ff->codecContext->rc_buffer_size = m_bitrate * 2;
+	// m_ff->codecContext->rc_max_rate = m_bitrate;
 
 	if (codec_id == AV_CODEC_ID_H264)
 	{
@@ -287,8 +293,8 @@ bool QVideoEncoder::open(QString formatShortName, QStringList& errors)
 	else if (codec_id == AV_CODEC_ID_MPEG1VIDEO)
 	{
 		/* Needed to avoid using macroblocks in which some coeffs overflow.
-		* This does not happen with normal video, it just happens here as
-		* the motion of the chroma plane does not match the luma plane. */
+		 * This does not happen with normal video, it just happens here as
+		 * the motion of the chroma plane does not match the luma plane. */
 		m_ff->codecContext->mb_decision = 2;
 	}
 
@@ -354,8 +360,8 @@ static int write_frame(FFmpegStuffEnc* ff)
 	av_packet_rescale_ts(ff->packet, ff->codecContext->time_base, ff->videoStream->time_base);
 	ff->packet->stream_index = ff->videoStream->index;
 
-    // write the compressed frame to the media file
-    int ret = av_interleaved_write_frame(ff->formatContext, ff->packet);
+	// write the compressed frame to the media file
+	int ret = av_interleaved_write_frame(ff->formatContext, ff->packet);
 	/* pkt is now blank (av_interleaved_write_frame() takes ownership of
 	 * its contents and resets pkt), so that no unreferencing is necessary.
 	 * This would be different if one used av_write_frame(). */
@@ -381,13 +387,13 @@ bool QVideoEncoder::close()
 	av_write_trailer(m_ff->formatContext);
 
 	// close the codec
-	//avcodec_close(m_ff->codecContext);
+	// avcodec_close(m_ff->codecContext);
 	avcodec_free_context(&m_ff->codecContext);
 	m_ff->codecContext = nullptr; // just in case
 
 	// free the streams and other data
 	freeFrame();
-	for(unsigned i = 0; i < m_ff->formatContext->nb_streams; i++)
+	for (unsigned i = 0; i < m_ff->formatContext->nb_streams; i++)
 	{
 		av_freep(&m_ff->formatContext->streams[i]);
 	}
@@ -404,14 +410,14 @@ bool QVideoEncoder::close()
 	// free the stream
 	avformat_free_context(m_ff->formatContext);
 	m_ff->formatContext = nullptr;
-	m_ff->videoStream = nullptr;
+	m_ff->videoStream   = nullptr;
 
 	m_isOpen = false;
 
 	return true;
 }
 
-bool QVideoEncoder::encodeImage(const QImage &image, int frameIndex, QString* errorString/*=nullptr*/)
+bool QVideoEncoder::encodeImage(const QImage& image, int frameIndex, QString* errorString /*=nullptr*/)
 {
 	if (!isOpen())
 	{
@@ -484,7 +490,7 @@ bool QVideoEncoder::encodeImage(const QImage &image, int frameIndex, QString* er
 	return true;
 }
 
-bool QVideoEncoder::convertImage_sws(const QImage &image, QString* errorString/*=nullptr*/)
+bool QVideoEncoder::convertImage_sws(const QImage& image, QString* errorString /*=nullptr*/)
 {
 	// Check if the image matches the size
 	if (image.width() != m_width || image.height() != m_height)
@@ -497,9 +503,9 @@ bool QVideoEncoder::convertImage_sws(const QImage &image, QString* errorString/*
 	}
 
 	QImage::Format format = image.format();
-	if (	format != QImage::Format_RGB32
-		&&	format != QImage::Format_ARGB32
-		&&	format != QImage::Format_ARGB32_Premultiplied )
+	if (format != QImage::Format_RGB32
+	    && format != QImage::Format_ARGB32
+	    && format != QImage::Format_ARGB32_Premultiplied)
 	{
 		if (errorString)
 		{
@@ -508,18 +514,18 @@ bool QVideoEncoder::convertImage_sws(const QImage &image, QString* errorString/*
 		return false;
 	}
 
-	//Check if context can be reused, otherwise reallocate a new one
+	// Check if context can be reused, otherwise reallocate a new one
 	m_ff->swsContext = sws_getCachedContext(m_ff->swsContext,
-											m_width,
-											m_height,
-											AV_PIX_FMT_BGRA,
-											m_width,
-											m_height,
-											AV_PIX_FMT_YUV420P,
-											SWS_BICUBIC,
-											nullptr,
-											nullptr,
-											nullptr);
+	                                        m_width,
+	                                        m_height,
+	                                        AV_PIX_FMT_BGRA,
+	                                        m_width,
+	                                        m_height,
+	                                        AV_PIX_FMT_YUV420P,
+	                                        SWS_BICUBIC,
+	                                        nullptr,
+	                                        nullptr,
+	                                        nullptr);
 
 	if (m_ff->swsContext == nullptr)
 	{
@@ -540,16 +546,16 @@ bool QVideoEncoder::convertImage_sws(const QImage &image, QString* errorString/*
 		return false;
 	}
 
-	const uint8_t* srcSlice[3] { static_cast<const uint8_t*>(image.constBits()), nullptr, nullptr };
-	int srcStride[3] { image.bytesPerLine(), 0, 0 };
+	const uint8_t* srcSlice[3]{static_cast<const uint8_t*>(image.constBits()), nullptr, nullptr};
+	int            srcStride[3]{image.bytesPerLine(), 0, 0};
 
-	sws_scale(	m_ff->swsContext,
-				srcSlice,
-				srcStride,
-				0,
-				m_height,
-				m_ff->frame->data,
-				m_ff->frame->linesize );
+	sws_scale(m_ff->swsContext,
+	          srcSlice,
+	          srcStride,
+	          0,
+	          m_height,
+	          m_ff->frame->data,
+	          m_ff->frame->linesize);
 
 	return true;
 }
@@ -557,4 +563,3 @@ bool QVideoEncoder::convertImage_sws(const QImage &image, QString* errorString/*
 #ifdef _MSC_VER
 #pragma warning(pop)
 #endif
-
