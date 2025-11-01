@@ -19,6 +19,8 @@ include_directories( ${CMAKE_CURRENT_SOURCE_DIR} )
 include_directories( ${CMAKE_CURRENT_SOURCE_DIR}/db_tree )
 include_directories( ${CMAKE_CURRENT_SOURCE_DIR}/ui_templates )
 include_directories( ${CMAKE_CURRENT_BINARY_DIR} )
+include_directories( ${CMAKE_CURRENT_SOURCE_DIR}/hsslam )
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../plugins/example/VisPlugin/include) 
 
 file( GLOB header_list *.h  )
 file( GLOB source_list *.cpp )
@@ -27,10 +29,17 @@ file( GLOB ui_list ui_templates/*.ui )
 file( GLOB qrc_list *.qrc )
 
 file( GLOB txt_list TODO.txt ${CloudCompareProjects_SOURCE_DIR}/CHANGELOG.md )
+file (GLOB vis ${CMAKE_CURRENT_SOURCE_DIR}/../plugins/example/VisPlugin/include/*.h
+${CMAKE_CURRENT_SOURCE_DIR}/../plugins/example/VisPlugin/src/*.cpp)
+
+file (GLOB default
+    ${CMAKE_CURRENT_SOURCE_DIR}/../libs//CCPluginStub/src/*.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/../libs/CCPluginStub/include/*.h
+)
 
 add_subdirectory( db_tree )
 add_subdirectory( pluginManager )
-
+add_subdirectory( hsslam )
 add_subdirectory( extern/QCustomPlot EXCLUDE_FROM_ALL )
 
 qt5_wrap_ui( generated_ui_list ${ui_list} )
@@ -41,12 +50,12 @@ if( MSVC )
 	set( rc_list images/icon/cc_icon.rc )
 
 	#to get rid of the (system) console
-	add_executable( ${PROJECT_NAME} WIN32 ${header_list} ${source_list} ${generated_ui_list} ${generated_qrc_list} ${rc_list} ${txt_list} ${CMAKE_CURRENT_SOURCE_DIR}/../scripts/windows/qt5.natvis )
+	add_executable( ${PROJECT_NAME} WIN32 ${header_list} ${vis}  ${default} ${source_list} ${generated_ui_list} ${generated_qrc_list} ${rc_list} ${txt_list} ${CMAKE_CURRENT_SOURCE_DIR}/../scripts/windows/qt5.natvis )
 elseif( APPLE )
 	add_executable( ${PROJECT_NAME} MACOSX_BUNDLE ${header_list} ${source_list} ${generated_ui_list} ${generated_qrc_list} ${txt_list} )
 else()
-	add_executable( ${PROJECT_NAME} ${header_list} ${source_list} ${generated_ui_list} ${generated_qrc_list} ${rc_list} ${txt_list} )
-	target_compile_definitions( ${PROJECT_NAME} PRIVATE QT_NO_KEYWORDS )
+	add_executable( ${PROJECT_NAME} ${header_list} ${vis} ${default} ${source_list} ${generated_ui_list} ${generated_qrc_list} ${rc_list} ${txt_list} )
+	# target_compile_definitions( ${PROJECT_NAME} PRIVATE QT_NO_KEYWORDS )
 endif()
 
 target_link_libraries( ${PROJECT_NAME}

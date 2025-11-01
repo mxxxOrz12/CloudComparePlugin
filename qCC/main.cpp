@@ -42,6 +42,7 @@
 #include <ccGlobalShiftManager.h>
 
 // local
+#include "CCSimpleUI.h"
 #include "ccApplication.h"
 #include "ccCommandLineParser.h"
 #include "ccGuiParameters.h"
@@ -233,14 +234,23 @@ int main(int argc, char** argv)
 	else
 	{
 		// main window initialization
+		// MainWindow* mainWindow = MainWindow::TheInstance();
+		// if (!mainWindow)
+		// {
+		// 	QMessageBox::critical(nullptr, "Error", "Failed to initialize the main application window?!");
+		// 	return EXIT_FAILURE;
+		// }
+
 		MainWindow* mainWindow = MainWindow::TheInstance();
 		if (!mainWindow)
 		{
-			QMessageBox::critical(nullptr, "Error", "Failed to initialize the main application window?!");
-			return EXIT_FAILURE;
 		}
 		mainWindow->initPlugins();
 		mainWindow->show();
+
+		// CCSimpleUI* ccSimpleUI = new CCSimpleUI(mainWindow);
+		// ccSimpleUI->show();
+
 		QCoreApplication::processEvents();
 
 		// show current Global Shift parameters in Console
@@ -294,8 +304,8 @@ int main(int argc, char** argv)
 					filenames << arg;
 				}
 			}
-
 			mainWindow->addToDB(filenames);
+			// ccSimpleUI->loadAndAddFiles(filenames);
 		}
 
 		// change the default path to the application one (do this AFTER processing the command line)
@@ -336,7 +346,7 @@ int main(int argc, char** argv)
 
 	// release global structures
 	ccPointCloud::ReleaseShaders(); // must be done before the OpenGL context is released (i.e. before the windows is destroyed)
-	MainWindow::DestroyInstance();
+	// MainWindow::DestroyInstance();
 	FileIOFilter::UnregisterAll();
 
 #ifdef CC_TRACK_ALIVE_SHARED_OBJECTS

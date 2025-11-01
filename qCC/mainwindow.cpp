@@ -10538,6 +10538,7 @@ void MainWindow::addToDB(const QStringList&   filenames,
 
 		if (newGroup)
 		{
+
 			if (!normalsDisplayedByDefault)
 			{
 				// disable the normals on all loaded clouds!

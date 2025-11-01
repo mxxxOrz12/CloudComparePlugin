@@ -242,7 +242,7 @@ void LasOpenDialog::setAvailableScalarFields(const std::vector<LasScalarField>& 
 
 void LasOpenDialog::displayCopcTab(bool visibilityState)
 {
-	actionTab->setTabVisible(COPC_TAB_INDEX, visibilityState);
+	// actionTab->setTabVisible(COPC_TAB_INDEX, visibilityState);
 }
 
 void LasOpenDialog::setCopcInformations(const std::vector<uint64_t>& pointCountPerLevel, const LasDetails::UnscaledExtent& copcBB)

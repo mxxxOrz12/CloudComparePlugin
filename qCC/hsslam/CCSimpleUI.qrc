@@ -1,0 +1,7 @@
+  
+<RCC>
+    <qresource prefix="/hsslam">
+        <file>images/cloud.png</file>
+        <file>images/traj.png</file>
+    </qresource>
+</RCC>

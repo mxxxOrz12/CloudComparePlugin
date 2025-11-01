@@ -1,0 +1,12 @@
+<RCC>
+  <qresource prefix="/CC/plugin/VisPlugin" >
+    <file>images/elevation.png</file>
+    <file>images/RGB.png</file>
+    <file>images/intensity.png</file>
+    <file>images/EleIntensity.png</file>
+        <file>images/T.png</file>
+
+
+    <file>info.json</file>
+  </qresource>
+</RCC>
