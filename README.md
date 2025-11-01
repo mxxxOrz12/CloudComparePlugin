@@ -69,3 +69,4 @@ If you want to help us in another way, you can make donations via <a href='https
 Thanks!
 
 # CloudComparePlugin
+# CloudComparePlugin
